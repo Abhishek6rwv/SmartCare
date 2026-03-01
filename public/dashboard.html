@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCare Civic Intelligence Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--primary:#2563eb; --success:#10b981; --danger:#ef4444; --warning:#f59e0b; --dark:#0f172a; --bg:#f4f7fb; --card:#ffffff;}
+*{margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif;}
+body{display:flex; background:var(--bg);}
+.sidebar{width:260px; background:linear-gradient(180deg,#0f172a,#1e293b); color:white; height:100vh; padding:25px; position:fixed;}
+.sidebar h2{margin-bottom:30px;}
+.sidebar a{display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; margin-bottom:10px; cursor:pointer; transition:0.3s; color:#cbd5e1; text-decoration:none;}
+.sidebar a.active, .sidebar a:hover{background:var(--primary); color:white;}
+.logout-btn{background:var(--danger); color:white !important;}
+.main{margin-left:260px; padding:40px; flex:1;}
+.header{background:linear-gradient(135deg,#2563eb,#10b981); color:white; padding:30px; border-radius:20px; margin-bottom:30px; box-shadow:0 15px 35px rgba(0,0,0,0.15);}
+.section{background:var(--card); padding:30px; border-radius:20px; margin-bottom:30px; box-shadow:0 10px 30px rgba(0,0,0,0.08); display:none; animation:fadeIn 0.4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);}}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;}
+.card{background:#f8fafc; padding:20px; border-radius:15px; text-align:center; transition:0.3s;}
+.card:hover{transform:translateY(-6px); box-shadow:0 10px 25px rgba(0,0,0,0.15);}
+button{padding:10px 16px; border:none; border-radius:12px; cursor:pointer; font-weight:600; transition:0.3s;}
+button:hover{transform:scale(1.05);}
+.btn-primary{background:var(--primary);color:white;} .btn-success{background:var(--success);color:white;}
+.btn-danger{background:var(--danger);color:white;} .btn-warning{background:var(--warning);color:white;}
+input,select,textarea{width:100%; padding:12px; border:1px solid #ddd; border-radius:12px; margin-bottom:15px;}
+video{width:100%; max-width:350px; border-radius:15px; margin-top:10px; display:block; margin-bottom:15px;}
+.toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--primary); color:white; padding:12px 25px; border-radius:12px; display:none;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2><i class="fas fa-heartbeat"></i> SmartCare</h2>
+    <a onclick="showSection('home')" class="active">🏠 Home</a>
+    <a onclick="showSection('govt')">🏛 Govt Services</a>
+    <a onclick="showSection('report')">🛠 Report Issue</a>
+    <a onclick="showSection('emergency')">🚨 Emergency</a>
+    <a onclick="showSection('health')">💊 Health</a>
+    <a onclick="logout()" class="logout-btn">Logout</a>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h1 id="welcomeTitle"></h1>
+        <p>AI-Enabled Smart City Civic Intelligence Platform</p>
+    </div>
+
+    <div class="section" id="home">
+        <h2 style="margin-bottom:20px;">🌆 About SmartCare</h2>
+        <p style="color:#555;line-height:1.7;margin-bottom:35px;">Connects citizens with government services, emergency systems, and health tools.</p>
+        <div class="grid">
+            <div class="card"><h3>🏛 Gov Access</h3><p>Aadhaar, Passport, RTO securely.</p></div>
+            <div class="card"><h3>📸 AI Reporting</h3><p>Capture live images and GPS.</p></div>
+            <div class="card"><h3>🚨 Emergency</h3><p>Panic mode and live location.</p></div>
+            <div class="card"><h3>💊 Health</h3><p>Calculate BMI and indicators.</p></div>
+        </div>
+    </div>
+
+    <div class="section" id="govt">
+        <h2>Government Services</h2>
+        <div class="grid">
+            <button class="btn-primary" onclick="window.open('https://services.india.gov.in/')">National Portal</button>
+            <button class="btn-primary" onclick="window.open('https://uidai.gov.in/')">Aadhaar</button>
+            <button class="btn-primary" onclick="window.open('https://passportindia.gov.in/')">Passport</button>
+            <button class="btn-primary" onclick="window.open('https://parivahan.gov.in/')">RTO</button>
+        </div>
+    </div>
+
+    <div class="section" id="report">
+        <h2>Report Civic Issue</h2>
+        <select id="problemType">
+            <option>Road Damage</option>
+            <option>Electricity Failure</option>
+            <option>Water Leakage</option>
+            <option>Garbage Issue</option>
+            <option>Accident</option>
+        </select>
+        <textarea id="problemDesc" placeholder="Describe issue"></textarea>
+        
+        <div style="background:#f8fafc; padding:20px; border-radius:15px; margin-bottom:15px;">
+            <button class="btn-warning" onclick="startCamera()">Start Camera</button>
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas" style="display:none;"></canvas>
+            <button class="btn-primary" onclick="capturePhoto()" id="captureBtn" style="display:none;">Take Picture</button>
+        </div>
+
+        <button class="btn-success" onclick="submitReport()" style="width:100%; padding:15px; font-size:18px;">Submit Report</button>
+    </div>
+
+    <div class="section" id="emergency">
+        <h2>Emergency Center</h2>
+        <button class="btn-danger" onclick="activatePanic()">PANIC MODE</button>
+        <button class="btn-warning" onclick="window.open('https://www.google.com/maps/search/hospitals+near+me')">Nearby Hospitals</button>
+    </div>
+
+    <div class="section" id="health">
+        <h2>Health Tools</h2>
+        <input type="number" id="weight" placeholder="Weight (kg)">
+        <input type="number" id="height" placeholder="Height (cm)">
+        <button class="btn-success" onclick="calculateBMI()">Calculate BMI</button>
+        <p id="bmiResult" style="margin-top:15px; font-weight:bold;"></p>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let stream = null;
+let capturedImageBlob = null; 
+
+document.getElementById("welcomeTitle").innerText = 
+    localStorage.getItem("role") === "admin" ? "Admin Dashboard 🛡️" : "Citizen Dashboard 👤";
+
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.style.display = "none");
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById(id).style.display = "block";
+}
+showSection('home');
+
+function startCamera() {
+    navigator.mediaDevices.getUserMedia({ video: true })
+    .then(s => {
+        stream = s;
+        document.getElementById("video").srcObject = s;
+        document.getElementById("captureBtn").style.display = "inline-block";
+    })
+    .catch(() => showToast("Camera permission denied"));
+}
+
+function capturePhoto() {
+    if (!stream) return showToast("Start camera first");
+    
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    canvas.toBlob((blob) => {
+        capturedImageBlob = blob;
+        showToast("Image Captured Successfully!");
+        
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+        document.getElementById("captureBtn").style.display = "none";
+    }, "image/jpeg");
+}
+
+function submitReport() {
+    const type = document.getElementById("problemType").value;
+    const desc = document.getElementById("problemDesc").value;
+
+    if (!desc) return showToast("Please describe the issue");
+    showToast("Getting location & submitting...");
+
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        const formData = new FormData();
+        formData.append("type", type);
+        formData.append("description", desc);
+        formData.append("lat", pos.coords.latitude);
+        formData.append("lon", pos.coords.longitude);
+        
+        if (capturedImageBlob) {
+            formData.append("image", capturedImageBlob, "report.jpg");
+        }
+
+        try {
+            const res = await fetch("/api/reports/create", {
+                method: "POST",
+                body: formData 
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                showToast("Report Submitted Successfully!");
+                document.getElementById("problemDesc").value = "";
+                capturedImageBlob = null;
+                document.getElementById("video").srcObject = null;
+            } else {
+                showToast("Error submitting report");
+            }
+        } catch (error) {
+            showToast("Server error during submission");
+        }
+    }, (error) => {
+        showToast("Location access is required.");
+    });
+}
+
+function activatePanic() {
+    document.body.style.background = "#ef4444";
+    setTimeout(() => document.body.style.background = "#f4f7fb", 3000);
+    showToast("Emergency Mode Activated");
+}
+
+function calculateBMI() {
+    let w = parseFloat(document.getElementById("weight").value);
+    let h = parseFloat(document.getElementById("height").value) / 100;
+    if (w > 0 && h > 0) {
+        document.getElementById("bmiResult").innerText = "Your BMI is: " + (w / (h * h)).toFixed(2);
+    }
+}
+
+function logout() {
+    localStorage.clear();
+    window.location = "index.html";
+}
+
+function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 3000);
+}
+</script>
+</body>
+</html>
