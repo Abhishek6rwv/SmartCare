@@ -1,2 +1,8 @@
-data/ 
-node_modules/ 
+# Local Database Files
+data/
+
+# Dependencies
+node_modules/
+
+# Environment Variables / Secrets
+.env
